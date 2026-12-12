@@ -42,6 +42,19 @@ SENSOR_CONFIG = {
     "Aquatic Center": "22406677-1",
 }
 
+# Calibration offsets for live sensors, in INCHES, added to the returned
+# water depth values. (The API values are in feet, so these are converted
+# to feet before being applied.)
+SENSOR_OFFSETS_IN = {
+    "Green Bridge": 1.4,
+    "Mason Pond": 5.4,
+    "The Hub": 1.4,
+    "RAC Sensor": 2.2,
+    "Lot C #1": 2.2,
+    "Lot C #2": 2.2,
+    "Aquatic Center": 2.2,
+}
+
 # Historical CSV water depth sensors configuration
 HISTORICAL_CONFIG = {
     "Eagle Bank": {
@@ -475,6 +488,11 @@ for sensor_name, sensor_sn in SENSOR_CONFIG.items():
 
     sdf["timestamp"] = pd.to_datetime(sdf["timestamp"])
     sdf = sdf.sort_values("timestamp").set_index("timestamp")
+
+    # Apply calibration offset (inches -> feet)
+    sdf["value"] = pd.to_numeric(sdf["value"], errors="coerce") + (
+        SENSOR_OFFSETS_IN.get(sensor_name, 0.0) / 12.0
+    )
 
     sensor_data[sensor_name] = sdf
     sensor_y_range[sensor_name] = compute_y_range(sdf["value"])
@@ -1165,4 +1183,3 @@ with rain_tab:
 
 with acc_tab:
     st.plotly_chart(ra_fig, width='stretch')
-
