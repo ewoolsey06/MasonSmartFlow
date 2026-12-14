@@ -1,7 +1,7 @@
 name: Keep Streamlit App Awake
 on:
   schedule:
-    - cron: '0 */8 * * *' # Executes automatically every 8 hours
+    - cron: '0 */6 * * *' # Executes automatically every 8 hours
   workflow_dispatch: # Keeps manual execution enabled for testing
 
 jobs:
